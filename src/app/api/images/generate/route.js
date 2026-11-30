@@ -26,13 +26,17 @@ async function refundOnce(generation) {
 
 export async function POST(req) {
   let generation;
+  let reservedCredits = false;
+  let userId;
   try {
     const session = await getServerSession(authOptions);
     if (!session?.user?.id) {
       return NextResponse.json({ error: "Please sign in to generate an image." }, { status: 401 });
     }
 
-    userId = session.user.id;\n    const body = await req.json();
+    userId = session.user.id;
+    userId = session.user.id;
+    const body = await req.json();
     const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
     const size = ["1024x1024", "1792x1024", "1024x1792"].includes(body.size) ? body.size : "1024x1024";
     if (prompt.length < 5 || prompt.length > 3000) {
@@ -52,6 +56,7 @@ export async function POST(req) {
       return NextResponse.json({ error: "You need 4 credits to generate an image.", credits: user?.credits ?? 0 }, { status: 402 });
     }
 
+    reservedCredits = true;
     generation = await prisma.imageGeneration.create({
       data: { userId: session.user.id, prompt, creditCost: IMAGE_CREDIT_COST, providerCostUsd: 0.003 },
     });
@@ -81,8 +86,11 @@ export async function POST(req) {
     return NextResponse.json({ generationId: generation.id, status: "processing", creditsCharged: IMAGE_CREDIT_COST });
   } catch (error) {
     console.error("[IMAGE_GENERATION_ERROR]", error);
-    if (generation) await refundOnce(generation).catch((refundError) => console.error("[IMAGE_REFUND_ERROR]", refundError));
-    else if (error?.message) console.error(error.message);
+    if (generation) {
+      await refundOnce(generation).catch((refundError) => console.error("[IMAGE_REFUND_ERROR]", refundError));
+    } else if (reservedCredits && userId) {
+      await prisma.user.update({ where: { id: userId }, data: { credits: { increment: IMAGE_CREDIT_COST } } }).catch((refundError) => console.error("[IMAGE_REFUND_ERROR]", refundError));
+    }
     return NextResponse.json({ error: "Something went wrong while starting image generation. Any reserved credits will be returned." }, { status: 500 });
   }
 }
