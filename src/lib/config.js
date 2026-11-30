@@ -83,7 +83,7 @@ const config = {
     },
   },
   ai: {
-    apiKey: process.env.MU_API_KEY,
+    apiKey: process.env.MUAPI_API_KEY || process.env.MU_API_KEY,
     pollEndpoint: (requestId) =>
       `https://api.muapi.ai/api/v1/predictions/${requestId}/result`,
     model: {
