@@ -41,6 +41,7 @@ export async function POST(req) {
     if (prompt.length < 5 || prompt.length > 3000) {
       return NextResponse.json({ error: "Please enter an image description between 5 and 3,000 characters." }, { status: 400 });
     }
+
     const apiKey = config.ai.apiKey;
     if (!apiKey) {
       return NextResponse.json({ error: "Image generation is not configured. Please check the MuAPI environment variable." }, { status: 503 });
@@ -57,7 +58,7 @@ export async function POST(req) {
 
     reservedCredits = true;
     generation = await prisma.imageGeneration.create({
-      data: { userId: session.user.id, prompt, creditCost: IMAGE_CREDIT_COST, providerCostUsd: 0.003 },
+      data: { userId: session.user.id, prompt, creditCost: IMAGE_CREDIT_COST, providerCostUsd: 0 },
     });
 
     const response = await fetch(`${PROVIDER_URL}/flux-schnell-image`, {
@@ -78,9 +79,15 @@ export async function POST(req) {
       return NextResponse.json({ error: "MuAPI could not start the image request. Your 4 credits have been returned." }, { status: 502 });
     }
 
+    const actualProviderCost = Number(result?.cost?.amount_usd);
     generation = await prisma.imageGeneration.update({
       where: { id: generation.id },
-      data: { requestId: result.request_id },
+      data: {
+        requestId: result.request_id,
+        ...(Number.isFinite(actualProviderCost) && actualProviderCost >= 0
+          ? { providerCostUsd: actualProviderCost }
+          : {}),
+      },
     });
     return NextResponse.json({ generationId: generation.id, status: "processing", creditsCharged: IMAGE_CREDIT_COST });
   } catch (error) {
@@ -138,7 +145,10 @@ export async function GET(req) {
     const imageUrl = typeof output === "string" ? output : output?.url;
     if (typeof imageUrl !== "string" || !imageUrl.startsWith("https://")) {
       await refundOnce(generation);
-      await prisma.imageGeneration.update({ where: { id: generation.id }, data: { error: "MuAPI returned an invalid image URL." } });
+      await prisma.imageGeneration.update({
+        where: { id: generation.id },
+        data: { error: "MuAPI returned an invalid image URL." },
+      });
       return NextResponse.json({ status: "failed", error: "The image result was invalid. Your 4 credits have been returned." });
     }
 
