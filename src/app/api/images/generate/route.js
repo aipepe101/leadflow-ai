@@ -130,6 +130,15 @@ export async function GET(req) {
       return NextResponse.json({ status: "processing" });
     }
 
+    const polledProviderCost = Number(result?.cost?.amount_usd);
+    if (Number.isFinite(polledProviderCost) && polledProviderCost >= 0 &&
+        polledProviderCost !== generation.providerCostUsd) {
+      await prisma.imageGeneration.update({
+        where: { id: generation.id },
+        data: { providerCostUsd: polledProviderCost },
+      });
+    }
+
     if (result.status === "failed" || result.status === "cancelled") {
       await refundOnce(generation);
       await prisma.imageGeneration.update({
