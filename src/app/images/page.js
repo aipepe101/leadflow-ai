@@ -9,7 +9,8 @@ export default function ImageGeneratorPage() {
   const [size, setSize] = useState("1024x1024");
   const [imageUrl, setImageUrl] = useState("");
   const [error, setError] = useState("");
-  const [generating, setGenerating] = useState(false);\n  const [credits, setCredits] = useState(null);
+  const [generating, setGenerating] = useState(false);
+  const [credits, setCredits] = useState(null);
 
   const handleGenerate = async (event) => {
     event.preventDefault();
@@ -24,7 +25,19 @@ export default function ImageGeneratorPage() {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Image generation failed.");
-      setImageUrl(data.imageUrl);
+      const generationId = data.generationId;
+      if (!generationId) throw new Error("The image request did not return a tracking ID.");
+      let result = null;
+      for (let attempt = 0; attempt < 40; attempt += 1) {
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+        const statusResponse = await fetch(`/api/images/generate?id=${encodeURIComponent(generationId)}`, { cache: "no-store" });
+        const statusData = await statusResponse.json();
+        if (!statusResponse.ok) throw new Error(statusData.error || "Could not check image status.");
+        if (statusData.status === "completed") { result = statusData; break; }
+        if (statusData.status === "failed") throw new Error(statusData.error || "Image generation failed. Credits were returned.");
+      }
+      if (!result?.imageUrl) throw new Error("Image generation is taking longer than expected. Your request may still be processing; check back shortly.");
+      setImageUrl(result.imageUrl);
     } catch (err) {
       setError(err.message || "Image generation failed. Please try again.");
     } finally {
