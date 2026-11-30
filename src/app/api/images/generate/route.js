@@ -35,7 +35,6 @@ export async function POST(req) {
     }
 
     userId = session.user.id;
-    userId = session.user.id;
     const body = await req.json();
     const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
     const size = ["1024x1024", "1792x1024", "1024x1792"].includes(body.size) ? body.size : "1024x1024";
