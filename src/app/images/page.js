@@ -9,7 +9,7 @@ export default function ImageGeneratorPage() {
   const [size, setSize] = useState("1024x1024");
   const [imageUrl, setImageUrl] = useState("");
   const [error, setError] = useState("");
-  const [generating, setGenerating] = useState(false);
+  const [generating, setGenerating] = useState(false);\n  const [credits, setCredits] = useState(null);
 
   const handleGenerate = async (event) => {
     event.preventDefault();
@@ -81,7 +81,7 @@ export default function ImageGeneratorPage() {
               {generating ? "Creating image…" : "Generate image"}
             </button>
           </div>
-          <p className="mt-4 text-xs text-amber-300/90">Preview testing: image requests use your MuAPI account balance. Customer credit billing has not been enabled yet.</p>
+          <p className="mt-4 text-xs text-amber-300/90">Each image uses 4 LeadFlow credits. Failed image requests are automatically refunded.</p>
         </form>
 
         {error && <div role="alert" className="mt-5 rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300">{error}</div>}
