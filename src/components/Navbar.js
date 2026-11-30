@@ -36,6 +36,7 @@ export default function Navbar() {
   const navLinks = currentAppId
     ? [
         { name: "Workspace", path: `/app/${currentAppId}` },
+        { name: "Image Generator", path: "/images" },
         { name: "Leads", path: "/leads" },
         { name: "Website Form", path: "/leads/website-form" },
         { name: "Gallery", path: `/app/${currentAppId}/gallery` },
