@@ -32,7 +32,7 @@ export async function POST(req) {
       return NextResponse.json({ error: "Please sign in to generate an image." }, { status: 401 });
     }
 
-    const body = await req.json();
+    userId = session.user.id;\n    const body = await req.json();
     const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
     const size = ["1024x1024", "1792x1024", "1024x1792"].includes(body.size) ? body.size : "1024x1024";
     if (prompt.length < 5 || prompt.length > 3000) {
