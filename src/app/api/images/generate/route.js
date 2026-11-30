@@ -12,7 +12,7 @@ const PROVIDER_URL = "https://api.muapi.ai/api/v1";
 async function refundOnce(generation) {
   await prisma.$transaction(async (tx) => {
     const claimed = await tx.imageGeneration.updateMany({
-      where: { id: generation.id, refunded: false },
+      where: { id: generation.id, refunded: false, status: "processing" },
       data: { refunded: true, status: "failed" },
     });
     if (claimed.count === 1) {
