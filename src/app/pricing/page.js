@@ -8,10 +8,10 @@ import axios from "axios";
 import toast, { Toaster } from "react-hot-toast";
 
 const PLANS = [
-  { id: "basic", name: "Basic Pack", price: "$5", credits: 100, description: "Perfect for testing custom prompts and exploring styles." },
-  { id: "standard", name: "Standard Pack", price: "$10", credits: 250, description: "Ideal for regular creators wanting high resolution outputs." },
-  { id: "pro", name: "Professional Pack", price: "$20", credits: 600, description: "Designed for power users demanding batch exports and high speed.", popular: true },
-  { id: "business", name: "Business Pack", price: "$50", credits: 2000, description: "Maximum value pack for agency workflows and large volume generations." }
+  { id: "basic", name: "Basic Pack", price: "$5", credits: 1000, description: "1,000 LeadFlow Credits — a good starting point for image and content generation." },
+  { id: "standard", name: "Standard Pack", price: "$10", credits: 2000, description: "2,000 LeadFlow Credits — for regular creators and growing businesses." },
+  { id: "pro", name: "Professional Pack", price: "$20", credits: 4000, description: "4,000 LeadFlow Credits — designed for frequent content and image generation.", popular: true },
+  { id: "business", name: "Business Pack", price: "$50", credits: 10000, description: "10,000 LeadFlow Credits — for agencies and high-volume workflows." }
 ];
 
 export default function Pricing() {
@@ -78,7 +78,7 @@ export default function Pricing() {
                 </div>
                 
                 <div className="text-xs bg-bg-page/50 border border-divider/30 p-3 rounded text-center font-extrabold text-primary">
-                  {plan.credits} Art Credits
+                  {plan.credits.toLocaleString()} LeadFlow Credits
                 </div>
 
                 <p className="text-xs text-secondary-text leading-relaxed font-medium min-h-[3rem]">{plan.description}</p>
