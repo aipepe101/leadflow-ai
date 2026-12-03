@@ -46,6 +46,7 @@ model User {
   SocialPostCreation SocialPostCreation[]
   businessProfiles   BusinessProfile[]
   leads              Lead[]
+  imageGenerations   ImageGeneration[]
 }
 
 model VerificationToken {
@@ -117,4 +118,24 @@ model Lead {
 
   @@index([userId, createdAt])
   @@index([businessProfileId, status])
+}
+
+
+model ImageGeneration {
+  id             String   @id @default(cuid())
+  userId         String
+  requestId      String?  @unique
+  prompt         String   @db.Text
+  status         String   @default("processing")
+  imageUrl       String?  @db.Text
+  error          String?  @db.Text
+  creditCost     Int      @default(4)
+  providerCostUsd Float   @default(0.003)
+  refunded       Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
 }
